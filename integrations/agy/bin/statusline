@@ -1,0 +1,56 @@
+#!/bin/sh
+# Antigravity CLI (agy) plugin wrapper for statusline.
+# Proxies commands to ~/.jflab-ai/statusline/bin/statusline (or $JFLAB_STATUSLINE_BIN)
+# and injects --host=agy unless --host is already specified.
+set -eu
+bindir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+case "$(uname -s 2>/dev/null || true)" in
+MINGW* | MSYS* | CYGWIN* | Windows_NT) bin_name=statusline.exe ;;
+*) bin_name=statusline ;;
+esac
+installed=$HOME/.jflab-ai/statusline/bin/$bin_name
+
+case "${1:-}" in
+update)
+	exec "$bindir/statusline-install" --update
+	;;
+install-background)
+	exec "$bindir/statusline-install" --background
+	;;
+esac
+
+first_cmd=
+has_host=
+skip_next=
+for arg in "$@"; do
+	if [ -n "$skip_next" ]; then
+		skip_next=
+		continue
+	fi
+	case "$arg" in
+	--host) has_host=1; skip_next=1 ;;
+	--host=*) has_host=1 ;;
+	-*) ;;
+	*) [ -z "$first_cmd" ] && first_cmd=$arg ;;
+	esac
+done
+
+bin=${JFLAB_STATUSLINE_BIN:-$installed}
+if [ -z "${JFLAB_STATUSLINE_BIN:-}" ]; then
+	if [ "$first_cmd" = install ]; then
+		if ! "$bindir/statusline-install" --update >&2; then
+			if [ -x "$bin" ]; then
+				echo "statusline: warning: failed to update binary, continuing with existing $bin" >&2
+			else
+				exit 1
+			fi
+		fi
+	elif [ ! -x "$bin" ]; then
+		"$bindir/statusline-install" >&2
+	fi
+fi
+
+if [ -n "$has_host" ]; then
+	exec "$bin" "$@"
+fi
+exec "$bin" --host=agy "$@"

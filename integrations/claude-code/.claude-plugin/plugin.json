@@ -1,0 +1,8 @@
+{
+  "name": "statusline",
+  "version": "0.3.3",
+  "description": "Customizable Claude Code status line backed by the shared JFLab Statusline daemon (bundled/* and plugin segments); /statusline:* commands.",
+  "author": {
+    "name": "JFLab AI"
+  }
+}

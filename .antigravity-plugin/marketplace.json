@@ -1,0 +1,22 @@
+{
+  "name": "jflab-statusline",
+  "description": "JFLab Statusline plugin for Antigravity CLI (agy)",
+  "owner": {
+    "name": "JFLab"
+  },
+  "plugins": [
+    {
+      "name": "statusline",
+      "source": "./integrations/agy",
+      "description": "Customizable Antigravity CLI (agy) status line backed by the shared JFLab Statusline daemon.",
+      "version": "0.3.3",
+      "author": {
+        "name": "JFLab"
+      },
+      "homepage": "https://github.com/jflab-sources/statusline-cli",
+      "repository": "https://github.com/jflab-sources/statusline-cli",
+      "category": "Developer Tools",
+      "keywords": ["statusline", "terminal", "cli", "antigravity"]
+    }
+  ]
+}

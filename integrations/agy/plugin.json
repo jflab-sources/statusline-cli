@@ -1,0 +1,9 @@
+{
+  "name": "statusline",
+  "displayName": "Statusline",
+  "version": "0.3.3",
+  "description": "Customizable Antigravity CLI (agy) status line backed by the shared JFLab Statusline daemon.",
+  "author": {
+    "name": "JFLab AI"
+  }
+}

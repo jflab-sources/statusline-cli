@@ -1,0 +1,9 @@
+#!/bin/sh
+# Antigravity hook wrapper: always outputs valid JSON and exits 0.
+set -eu
+bindir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+mode=${1:-}
+if [ "$mode" = session-start ]; then
+	"$bindir/statusline-install" --background >/dev/null 2>&1 || true
+fi
+printf '{}\n'

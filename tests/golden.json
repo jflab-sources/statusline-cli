@@ -1,0 +1,525 @@
+{
+  "generator": "scripts/golden.mjs",
+  "cases": [
+    {
+      "name": "full",
+      "now": 1793350000,
+      "input": {
+        "model": {
+          "id": "claude-opus-5-5",
+          "display_name": "Claude Opus 5.5"
+        },
+        "context_window": {
+          "total_input_tokens": 110000,
+          "context_window_size": 1000000,
+          "used_percentage": 11
+        },
+        "rate_limits": {
+          "five_hour": {
+            "used_percentage": 42,
+            "resets_at": 1793358100
+          },
+          "seven_day": {
+            "used_percentage": 63
+          }
+        }
+      },
+      "expected": {
+        "model": "Opus 5.5        ",
+        "context": "  \u001b[32m110k/1M\u001b[0m | \u001b[32m⣇⣀⣀⣀⣀\u001b[0m",
+        "limits": "\u001b[100m  \u001b[2m2h\u001b[22;39m \u001b[32m⣿⣿⣄⣀⣀\u001b[22;39m |  \u001b[32m63%\u001b[22;39m \u001b[0m",
+        "cache": ""
+      }
+    },
+    {
+      "name": "before_first_reply",
+      "now": 1793350000,
+      "input": {
+        "model": {
+          "display_name": "Opus"
+        },
+        "context_window": {
+          "total_input_tokens": 0,
+          "context_window_size": 200000
+        }
+      },
+      "expected": {
+        "model": "Opus            ",
+        "context": "   \u001b[32m—/200k\u001b[0m | \u001b[32m⣀⣀⣀⣀⣀\u001b[0m",
+        "limits": "                  ",
+        "cache": ""
+      }
+    },
+    {
+      "name": "model_id_only",
+      "now": 1793350000,
+      "input": {
+        "model": {
+          "id": "claude-sonnet-5-5"
+        }
+      },
+      "expected": {
+        "model": "claude-sonnet-5…",
+        "context": "                 ",
+        "limits": "                  ",
+        "cache": ""
+      }
+    },
+    {
+      "name": "model_long",
+      "now": 1793350000,
+      "input": {
+        "model": {
+          "display_name": "Claude Opus 5.5 (1M context)"
+        }
+      },
+      "expected": {
+        "model": "Opus 5.5 (1M co…",
+        "context": "                 ",
+        "limits": "                  ",
+        "cache": ""
+      }
+    },
+    {
+      "name": "ctx_small",
+      "now": 1793350000,
+      "input": {
+        "context_window": {
+          "total_input_tokens": 360,
+          "context_window_size": 200000,
+          "used_percentage": 0.18
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": " \u001b[32m360/200k\u001b[0m | \u001b[32m⣀⣀⣀⣀⣀\u001b[0m",
+        "limits": "                  ",
+        "cache": ""
+      }
+    },
+    {
+      "name": "ctx_69",
+      "now": 1793350000,
+      "input": {
+        "context_window": {
+          "total_input_tokens": 138000,
+          "context_window_size": 200000,
+          "used_percentage": 69.9
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": "\u001b[32m138k/200k\u001b[0m | \u001b[32m⣿⣿⣿⣇⣀\u001b[0m",
+        "limits": "                  ",
+        "cache": ""
+      }
+    },
+    {
+      "name": "ctx_70",
+      "now": 1793350000,
+      "input": {
+        "context_window": {
+          "total_input_tokens": 140000,
+          "context_window_size": 200000,
+          "used_percentage": 70
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": "\u001b[93m140k/200k\u001b[0m | \u001b[93m⣿⣿⣿⣇⣀\u001b[0m",
+        "limits": "                  ",
+        "cache": ""
+      }
+    },
+    {
+      "name": "ctx_85",
+      "now": 1793350000,
+      "input": {
+        "context_window": {
+          "total_input_tokens": 170000,
+          "context_window_size": 200000,
+          "used_percentage": 85
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": "\u001b[33m170k/200k\u001b[0m | \u001b[33m⣿⣿⣿⣿⣆\u001b[0m",
+        "limits": "                  ",
+        "cache": ""
+      }
+    },
+    {
+      "name": "ctx_95",
+      "now": 1793350000,
+      "input": {
+        "context_window": {
+          "total_input_tokens": 190000,
+          "context_window_size": 200000,
+          "used_percentage": 95
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": "\u001b[31m190k/200k\u001b[0m | \u001b[31m⣿⣿⣿⣿⣷\u001b[0m",
+        "limits": "                  ",
+        "cache": ""
+      }
+    },
+    {
+      "name": "ctx_full",
+      "now": 1793350000,
+      "input": {
+        "context_window": {
+          "total_input_tokens": 200000,
+          "context_window_size": 200000,
+          "used_percentage": 100
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": "\u001b[31m200k/200k\u001b[0m | \u001b[31m⣿⣿⣿⣿⣿\u001b[0m",
+        "limits": "                  ",
+        "cache": ""
+      }
+    },
+    {
+      "name": "ctx_almost_1m",
+      "now": 1793350000,
+      "input": {
+        "context_window": {
+          "total_input_tokens": 999500,
+          "context_window_size": 1000000,
+          "used_percentage": 99.95
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": "    \u001b[31m1M/1M\u001b[0m | \u001b[31m⣿⣿⣿⣿⣿\u001b[0m",
+        "limits": "                  ",
+        "cache": ""
+      }
+    },
+    {
+      "name": "ctx_over",
+      "now": 1793350000,
+      "input": {
+        "context_window": {
+          "total_input_tokens": 1250000,
+          "context_window_size": 1000000,
+          "used_percentage": 125
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": "  \u001b[31m1.3M/1M\u001b[0m | \u001b[31m⣿⣿⣿⣿⣿\u001b[0m",
+        "limits": "                  ",
+        "cache": ""
+      }
+    },
+    {
+      "name": "limits_week_only",
+      "now": 1793350000,
+      "input": {
+        "rate_limits": {
+          "seven_day": {
+            "used_percentage": 7.4
+          }
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": "                 ",
+        "limits": "\u001b[100m           |   \u001b[32m7%\u001b[22;39m \u001b[0m",
+        "cache": ""
+      }
+    },
+    {
+      "name": "limits_five_45m",
+      "now": 1793350000,
+      "input": {
+        "rate_limits": {
+          "five_hour": {
+            "used_percentage": 88,
+            "resets_at": 1793352670
+          }
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": "                 ",
+        "limits": "\u001b[100m \u001b[2m45m\u001b[22;39m \u001b[33m⣿⣿⣿⣿⣆\u001b[22;39m |      \u001b[0m",
+        "cache": ""
+      }
+    },
+    {
+      "name": "limits_five_zero",
+      "now": 1793350000,
+      "input": {
+        "rate_limits": {
+          "five_hour": {
+            "used_percentage": 0,
+            "resets_at": 1793364400
+          },
+          "seven_day": {
+            "used_percentage": 0
+          }
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": "                 ",
+        "limits": "\u001b[100m  \u001b[2m4h\u001b[22;39m \u001b[32m⣀⣀⣀⣀⣀\u001b[22;39m |   \u001b[32m0%\u001b[22;39m \u001b[0m",
+        "cache": ""
+      }
+    },
+    {
+      "name": "limits_reset_passed",
+      "now": 1793350000,
+      "input": {
+        "rate_limits": {
+          "five_hour": {
+            "used_percentage": 99,
+            "resets_at": 1793349900
+          },
+          "seven_day": {
+            "used_percentage": 100
+          }
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": "                 ",
+        "limits": "\u001b[100m  \u001b[2m0m\u001b[22;39m \u001b[31m⣿⣿⣿⣿⣿\u001b[22;39m | \u001b[31m100%\u001b[22;39m \u001b[0m",
+        "cache": ""
+      }
+    },
+    {
+      "name": "limits_no_reset",
+      "now": 1793350000,
+      "input": {
+        "rate_limits": {
+          "five_hour": {
+            "used_percentage": 50
+          },
+          "seven_day": {
+            "used_percentage": 95.5
+          }
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": "                 ",
+        "limits": "\u001b[100m     \u001b[32m⣿⣿⣇⣀⣀\u001b[22;39m |  \u001b[31m96%\u001b[22;39m \u001b[0m",
+        "cache": ""
+      }
+    },
+    {
+      "name": "cache_hot",
+      "now": 1793350000,
+      "input": {
+        "context_window": {
+          "current_usage": {
+            "cache_read_input_tokens": 75000,
+            "cache_creation_input_tokens": 360,
+            "input_tokens": 640
+          }
+        },
+        "prompt_cache": {
+          "ttl": "1h",
+          "expires_at": 1793352520
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": "                 ",
+        "limits": "                  ",
+        "cache": "\u001b[30;102m ↓75k +360 \u001b[0m \u001b[2m42m/1h\u001b[0m"
+      }
+    },
+    {
+      "name": "cache_write_only",
+      "now": 1793350000,
+      "input": {
+        "context_window": {
+          "current_usage": {
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 5200,
+            "input_tokens": 10
+          }
+        },
+        "prompt_cache": {
+          "ttl": "5m",
+          "expires_at": 1793350240
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": "                 ",
+        "limits": "                  ",
+        "cache": "\u001b[97;41m ↑5.2k \u001b[0m \u001b[2m4m/5m\u001b[0m"
+      }
+    },
+    {
+      "name": "cache_ratio_80",
+      "now": 1793350000,
+      "input": {
+        "context_window": {
+          "current_usage": {
+            "cache_read_input_tokens": 8000,
+            "cache_creation_input_tokens": 1000,
+            "input_tokens": 1000
+          }
+        },
+        "prompt_cache": {
+          "ttl": "5m",
+          "expires_at": 1793350020
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": "                 ",
+        "limits": "                  ",
+        "cache": "\u001b[30;42m ↓8k +1k \u001b[0m \u001b[33m20s/5m\u001b[0m"
+      }
+    },
+    {
+      "name": "cache_ratio_60",
+      "now": 1793350000,
+      "input": {
+        "context_window": {
+          "current_usage": {
+            "cache_read_input_tokens": 6000,
+            "cache_creation_input_tokens": 2000,
+            "input_tokens": 2000
+          }
+        },
+        "prompt_cache": {
+          "ttl": "5m",
+          "expires_at": 1793350045
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": "                 ",
+        "limits": "                  ",
+        "cache": "\u001b[30;103m ↓6k +2k \u001b[0m \u001b[93m45s/5m\u001b[0m"
+      }
+    },
+    {
+      "name": "cache_ratio_10",
+      "now": 1793350000,
+      "input": {
+        "context_window": {
+          "current_usage": {
+            "cache_read_input_tokens": 1000,
+            "cache_creation_input_tokens": 8000,
+            "input_tokens": 1000
+          }
+        },
+        "prompt_cache": {
+          "ttl": "1h",
+          "expires_at": 1793357500
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": "                 ",
+        "limits": "                  ",
+        "cache": "\u001b[30;43m ↓1k +8k \u001b[0m \u001b[2m2h5m/1h\u001b[0m"
+      }
+    },
+    {
+      "name": "cache_miss",
+      "now": 1793350000,
+      "input": {
+        "context_window": {
+          "current_usage": {
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0,
+            "input_tokens": 900
+          }
+        },
+        "prompt_cache": {
+          "ttl": "5m",
+          "expires_at": 1793350100
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": "                 ",
+        "limits": "                  ",
+        "cache": ""
+      }
+    },
+    {
+      "name": "cache_expired",
+      "now": 1793350000,
+      "input": {
+        "context_window": {
+          "current_usage": {
+            "cache_read_input_tokens": 999500,
+            "cache_creation_input_tokens": 1500000,
+            "input_tokens": 0
+          }
+        },
+        "prompt_cache": {
+          "ttl": "5m",
+          "expires_at": 1793349990
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": "                 ",
+        "limits": "                  ",
+        "cache": "\u001b[30;43m ↓1M +1.5M \u001b[0m \u001b[31m0m/5m\u001b[0m"
+      }
+    },
+    {
+      "name": "cache_no_ttl",
+      "now": 1793350000,
+      "input": {
+        "context_window": {
+          "current_usage": {
+            "cache_read_input_tokens": 42000,
+            "cache_creation_input_tokens": 0,
+            "input_tokens": 0
+          }
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": "                 ",
+        "limits": "                  ",
+        "cache": "\u001b[30;102m ↓42k \u001b[0m \u001b[2m100%\u001b[0m"
+      }
+    },
+    {
+      "name": "cache_compacted",
+      "now": 1793350000,
+      "input": {
+        "context_window": {},
+        "prompt_cache": {
+          "caching_observed": true,
+          "ttl": "5m"
+        }
+      },
+      "expected": {
+        "model": "                ",
+        "context": "                 ",
+        "limits": "                  ",
+        "cache": " \u001b[2m---\u001b[0m"
+      }
+    },
+    {
+      "name": "empty",
+      "now": 1793350000,
+      "input": {},
+      "expected": {
+        "model": "                ",
+        "context": "                 ",
+        "limits": "                  ",
+        "cache": ""
+      }
+    }
+  ]
+}

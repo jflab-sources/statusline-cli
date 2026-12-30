@@ -1,0 +1,84 @@
+{
+  "palettes": {
+    "git": ["red =conflict", "yellow =dirty", "green"],
+    "effort": [
+      "dim =none",
+      "dim =minimal",
+      "green =low",
+      "cyan =medium",
+      "yellow =high",
+      "magenta =xhigh",
+      "red =max",
+      "dim"
+    ],
+    "cache": [
+      "black+bg_bright_green >=90",
+      "black+bg_green >=75",
+      "black+bg_bright_yellow >=50",
+      "black+bg_yellow >=1",
+      "bright_white+bg_red"
+    ],
+    "cache_ttl": ["red <=0", "yellow <0.1", "bright_yellow <0.25", "dim"]
+  },
+  "segments": {
+    "branch": {
+      "weight": 5,
+      "width": 22,
+      "builtin": "git",
+      "template": "{#git data.state}{data.branch}{/}"
+    },
+    "model": {
+      "weight": 10,
+      "width": 16,
+      "template": "{model.display_name ?? model.id | strip_prefix:'Claude ' | trim}"
+    },
+    "effort": {
+      "weight": 11,
+      "template": "{? (model.effort | trim) ?? (model.reasoning_level | trim)}{#effort (model.effort | trim) ?? (model.reasoning_level | trim)}{(model.effort | trim) ?? (model.reasoning_level | trim)}{/}{/}"
+    },
+    "context": {
+      "weight": 15,
+      "width": 17,
+      "template": [
+        "{? context_window.context_window_size}",
+        "{#usage context_window.used_percentage ?? 0}{>9}",
+        "{(context_window.total_input_tokens | nonzero | tokens) ?? '—'}/{context_window.context_window_size | tokens}",
+        "{/}{/}",
+        "{! context_window.usage_unknown} | ",
+        "{#usage context_window.used_percentage ?? 0}{context_window.used_percentage ?? 0 | bar}{/}{/}",
+        "{/}"
+      ]
+    },
+    "cache": {
+      "weight": 20,
+      "builtin": "cache",
+      "template": [
+        "{? data.compacted} {#dim}---{/}{/}",
+        "{? data.ratio}",
+        "{#cache data.ratio} ",
+        "{? data.read}↓{data.read | tokens:fine}{/}",
+        "{? data.write}{? data.read} +{/}{! data.read}↑{/}{data.write | tokens:fine}{/}",
+        " {/}",
+        "{? data.ttl} {#cache_ttl data.share}{data.left | dur}/{data.ttl}{/}{/}",
+        "{! data.ttl} {#dim}{data.ratio | percent}{/}{/}",
+        "{/}"
+      ]
+    },
+    "limits": {
+      "weight": 25,
+      "width": 18,
+      "template": [
+        "{? rate_limits.five_hour.used_percentage ?? rate_limits.seven_day.used_percentage}{#bg_gray} ",
+        "{>3}{? rate_limits.five_hour.used_percentage}{#dim}",
+        "{rate_limits.five_hour.resets_at | nonzero | until | dur_coarse}",
+        "{/}{/}{/} ",
+        "{? rate_limits.five_hour.used_percentage}",
+        "{#usage rate_limits.five_hour.used_percentage}{rate_limits.five_hour.used_percentage | bar}{/}",
+        "{/}{! rate_limits.five_hour.used_percentage}     {/}",
+        " | ",
+        "{>4}{#usage rate_limits.seven_day.used_percentage}{rate_limits.seven_day.used_percentage | percent}{/}{/}",
+        " {/}{/}"
+      ]
+    }
+  }
+}

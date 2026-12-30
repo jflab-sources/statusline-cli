@@ -1,0 +1,174 @@
+#!/bin/sh
+# Binary installer/updater for JFLab Statusline (GitHub Releases).
+# Downloads the latest GitHub Release (or JFLAB_STATUSLINE_VERSION) into
+# ~/.jflab-ai/statusline/bin/statusline(.exe) and verifies its SHA-256 checksum.
+set -u
+if [ "${1:-}" = "--background" ]; then
+	nohup "$0" </dev/null >/dev/null 2>&1 &
+	exit 0
+fi
+update=""
+[ "${1:-}" = "--update" ] && update=1
+data=$HOME/.jflab-ai/statusline
+repo=${JFLAB_STATUSLINE_REPO:-jflab-sources/statusline-cli}
+say() { echo "statusline: $*" >&2; }
+
+is_win=
+case "$(uname -s)/$(uname -m)" in
+Darwin/arm64) triple=aarch64-apple-darwin; ext=tar.xz; bin_name=statusline ;;
+Darwin/x86_64) triple=x86_64-apple-darwin; ext=tar.xz; bin_name=statusline ;;
+Linux/x86_64) triple=x86_64-unknown-linux-musl; ext=tar.xz; bin_name=statusline ;;
+Linux/aarch64 | Linux/arm64) triple=aarch64-unknown-linux-musl; ext=tar.xz; bin_name=statusline ;;
+MINGW*/x86_64 | MSYS*/x86_64 | CYGWIN*/x86_64 | Windows_NT/x86_64 | Windows_NT/AMD64)
+	triple=x86_64-pc-windows-msvc; ext=zip; bin_name=statusline.exe; is_win=1 ;;
+*) say "no release binary for $(uname -s)/$(uname -m)"; exit 1 ;;
+esac
+
+pin=${JFLAB_STATUSLINE_VERSION:-}
+[ -z "$pin" ] || pin=v${pin#v}
+dest="$data/bin"
+dest_bin="$dest/$bin_name"
+installed=$(cat "$dest/VERSION" 2>/dev/null)
+[ -z "$installed" ] || installed=v${installed#v}
+checked="$data/release.checked"
+
+restart_stale() {
+	want=$(cat "$dest/VERSION" 2>/dev/null)
+	if [ -n "$is_win" ]; then
+		"$dest_bin" stop >/dev/null 2>&1 || true
+		return 0
+	fi
+	if [ ! -S "${JFLAB_STATUSLINE_DIR:-$data/run}/daemon.sock" ]; then
+		say "daemon is not running"
+	elif "$dest_bin" stop >/dev/null; then
+		say "daemon stopped; will start on ${want:-the new version} at next render"
+	else
+		say "failed to stop daemon"; return 1
+	fi
+}
+
+if [ -x "$dest_bin" ] && [ -z "${JFLAB_STATUSLINE_FORCE_DOWNLOAD:-}" ]; then
+	if [ -n "$pin" ]; then
+		if [ "$installed" = "$pin" ]; then
+			[ -n "$update" ] && say "pinned version $pin (JFLAB_STATUSLINE_VERSION) is already installed"
+			exit 0
+		fi
+	elif [ -z "$update" ] && [ -f "$checked" ] && [ $(($(date +%s) - $(cat "$checked"))) -lt 21600 ]; then
+		exit 0
+	fi
+fi
+
+if [ -z "${JFLAB_STATUSLINE_FORCE_DOWNLOAD:-}" ]; then
+	if [ -n "${JFLAB_STATUSLINE_BIN:-}" ] && [ -x "$JFLAB_STATUSLINE_BIN" ] && ! [ "$JFLAB_STATUSLINE_BIN" -ef "$dest_bin" ]; then
+		[ -n "$update" ] && say "using custom binary $JFLAB_STATUSLINE_BIN ($("$JFLAB_STATUSLINE_BIN" --version 2>/dev/null)); skipping release download"
+		exit 0
+	fi
+	if [ -z "$update" ] && [ -f "$data/install.failed" ] && [ $(($(date +%s) - $(cat "$data/install.failed"))) -lt 600 ]; then
+		exit 0
+	fi
+fi
+
+mkdir -p "$data" || exit 1
+lock="$data/install.lock"
+i=0
+until mkdir "$lock" 2>/dev/null; do
+	i=$((i + 1))
+	if [ $i -gt 120 ]; then say "timed out waiting for install lock: $lock"; exit 1; fi
+	sleep 1
+	if [ -x "$dest_bin" ] && [ -z "$update" ]; then
+		exit 0
+	fi
+done
+installed=$(cat "$dest/VERSION" 2>/dev/null)
+tmp="$data/tmp.$$"
+cleanup() {
+	rm -rf "$tmp" "$lock"
+}
+trap cleanup EXIT
+fail() { say "$*"; date +%s >"$data/install.failed"; exit 1; }
+
+ver_ge() {
+	a=${1#v}; b=${2#v}
+	[ "$a" = "$b" ] && return 0
+	case "$a" in *[!.0-9]* | "") return 1 ;; esac
+	case "$b" in *[!.0-9]* | "") return 1 ;; esac
+	top=$(printf '%s\n%s\n' "$a" "$b" | sort -t. -k1,1n -k2,2n -k3,3n | tail -n1)
+	[ "$top" = "$a" ]
+}
+
+ver=$pin
+if [ -z "$ver" ]; then
+	loc=$(curl -fsSI "https://github.com/$repo/releases/latest" 2>/dev/null | tr -d '\r' | sed -n 's/^[Ll]ocation: *//p' | tail -n1)
+	case "$loc" in
+	*/releases/tag/*) ver=${loc##*/tag/} ;;
+	*) ver="" ;;
+	esac
+	[ -n "$ver" ] || fail "no published release found at https://github.com/$repo/releases"
+fi
+if [ -x "$dest_bin" ] && [ -z "${JFLAB_STATUSLINE_FORCE_DOWNLOAD:-}" ]; then
+	if [ "$installed" = "$ver" ] || { [ -z "$pin" ] && [ -n "$installed" ] && ver_ge "$installed" "$ver"; }; then
+		date +%s >"$checked"
+		rm -f "$data/install.failed"
+		[ -n "$update" ] && say "installed version $installed is already up to date (latest: $ver)"
+		exit 0
+	fi
+fi
+
+base="https://github.com/$repo/releases/download/$ver"
+mkdir -p "$tmp"
+archive="statusline-$triple.$ext"
+for f in "$archive" "$archive.sha256"; do
+	curl -fsSL -o "$tmp/$f" "$base/$f" || fail "failed to download $f for release $ver ($base)"
+done
+sum=$(awk '{print $1}' "$tmp/$archive.sha256")
+if command -v sha256sum >/dev/null 2>&1; then
+	got=$(sha256sum "$tmp/$archive" | awk '{print $1}')
+else
+	got=$(shasum -a 256 "$tmp/$archive" | awk '{print $1}')
+fi
+[ -n "$sum" ] && [ "$sum" = "$got" ] || fail "checksum mismatch for $archive"
+
+if [ "$ext" = "zip" ]; then
+	if command -v unzip >/dev/null 2>&1; then
+		unzip -qo "$tmp/$archive" -d "$tmp" || fail "failed to extract $archive"
+	elif command -v powershell.exe >/dev/null 2>&1; then
+		win_arc=$tmp/$archive
+		win_tmp=$tmp
+		if command -v cygpath >/dev/null 2>&1; then
+			win_arc=$(cygpath -w "$win_arc")
+			win_tmp=$(cygpath -w "$win_tmp")
+		fi
+		powershell.exe -NoProfile -Command "Expand-Archive -Path '$win_arc' -DestinationPath '$win_tmp' -Force" || fail "failed to extract $archive"
+	else
+		fail "neither unzip nor powershell.exe found to extract $archive"
+	fi
+else
+	tar -xJf "$tmp/$archive" -C "$tmp" || fail "failed to extract $archive"
+fi
+
+bin_src="$tmp/statusline-$triple/$bin_name"
+[ -f "$bin_src" ] || fail "binary $bin_name not found in $archive"
+chmod +x "$bin_src" 2>/dev/null || true
+mkdir -p "$dest"
+
+if [ -n "$is_win" ] && [ -f "$dest_bin" ]; then
+	"$dest_bin" stop >/dev/null 2>&1 || true
+	staged="$dest/.statusline-install.$$.tmp"
+	old="$dest_bin.statusline-update.old"
+	cp -f "$bin_src" "$staged" || fail "failed to stage $dest_bin"
+	rm -f "$old" 2>/dev/null || true
+	mv -f "$dest_bin" "$old" || { rm -f "$staged"; fail "failed to rotate $dest_bin"; }
+	if ! mv -f "$staged" "$dest_bin"; then
+		mv -f "$old" "$dest_bin" 2>/dev/null || true
+		rm -f "$staged"
+		fail "failed to replace $dest_bin"
+	fi
+else
+	mv -f "$bin_src" "$dest_bin" || fail "failed to write $dest_bin"
+fi
+
+echo "$ver" >"$dest/VERSION"
+date +%s >"$checked"
+rm -f "$data/install.failed"
+echo "statusline $ver installed ($dest_bin)${installed:+, was $installed}"
+restart_stale

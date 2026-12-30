@@ -1,0 +1,18 @@
+{
+  "palettes": {
+    "permissions": [
+      "bold+bright_white+bg_red =auto-unsafe",
+      "green =plan",
+      "cyan =default",
+      "yellow =accept-edits",
+      "magenta =auto",
+      "dim"
+    ]
+  },
+  "segments": {
+    "permissions": {
+      "weight": 13,
+      "template": "{? permissions.label}{#permissions permissions.kind}{permissions.label}{/}{/}"
+    }
+  }
+}

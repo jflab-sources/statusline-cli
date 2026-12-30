@@ -1,0 +1,62 @@
+{
+  "palettes": {
+    "permissions": [
+      "bold+bright_white+bg_red =full",
+      "green =read",
+      "cyan =managed",
+      "yellow =external",
+      "dim"
+    ],
+    "weekly_usage": [
+      "bold+green <70",
+      "bold+bright_yellow <85",
+      "bold+yellow <95",
+      "bold+red"
+    ]
+  },
+  "segments": {
+    "agents": { "agentProvider": { "builtin": "codex" } },
+    "model": {
+      "weight": 10,
+      "template": "{model.display_name ?? model.id | trim}"
+    },
+    "active-agents": {
+      "weight": 12,
+      "template": "{? active_agents | nonzero}{#cyan}󰭆 {active_agents}{/}{/}"
+    },
+    "permissions": {
+      "weight": 13,
+      "template": "{#permissions permissions.kind}{permissions.label}{/}"
+    },
+    "context": {
+      "weight": 15,
+      "width": 17,
+      "template": [
+        "{? context_window.context_window_size}",
+        "{#usage context_window.used_percentage ?? 0}{>9}",
+        "{(context_window.used_tokens | tokens) ?? '—'}/{context_window.context_window_size | tokens}",
+        "{/}{/}",
+        "{! context_window.usage_unknown} | ",
+        "{#usage context_window.used_percentage ?? 0}{context_window.used_percentage ?? 0 | bar}{/}{/}",
+        "{/}"
+      ]
+    },
+    "cache": {
+      "weight": 20,
+      "builtin": "cache",
+      "template": "{? data.thread_ratio}{#cache data.ratio}Σ{data.thread_ratio}%{/}{/}"
+    },
+    "limits": {
+      "weight": 25,
+      "template": [
+        "{? rate_limits.five_hour.used_percentage}{#bg_gray}5h ",
+        "{#usage rate_limits.five_hour.used_percentage}{rate_limits.five_hour.used_percentage | bar}{/}",
+        "{? rate_limits.five_hour.resets_at | nonzero} {rate_limits.five_hour.resets_at | until | remaining}{/}{/}{/}",
+        "{? rate_limits.seven_day.used_percentage}",
+        "{? rate_limits.five_hour.used_percentage} | {/}{#bright_white+bg_#1e3a64}7d ",
+        "{#weekly_usage rate_limits.seven_day.used_percentage}{rate_limits.seven_day.used_percentage | percent}{/}",
+        "{? rate_limits.seven_day.resets_at | nonzero} {rate_limits.seven_day.resets_at | until | remaining}{/}{/}{/}"
+      ]
+    }
+  }
+}

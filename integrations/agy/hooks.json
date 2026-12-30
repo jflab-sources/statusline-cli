@@ -1,0 +1,11 @@
+{
+  "statusline": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "sh ./bin/statusline-hook session-start",
+        "timeout": 10
+      }
+    ]
+  }
+}

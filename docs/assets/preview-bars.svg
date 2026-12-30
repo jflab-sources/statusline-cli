@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="370" viewBox="0 0 820 370" role="img" aria-label="statusline — Progress Bar Styles">
+  <defs>
+    <style>
+      text { font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+  <rect width="820" height="370" rx="10" fill="#1a1b26" stroke="#292e42" stroke-width="1"/>
+  <path d="M1 10 A9 9 0 0 1 10 1 H810 A9 9 0 0 1 819 10 V34 H1 Z" fill="#16161e"/>
+  <line x1="1" y1="34" x2="819" y2="34" stroke="#292e42" stroke-width="1"/>
+  <circle cx="18" cy="17" r="5" fill="#f7768e"/>
+  <circle cx="34" cy="17" r="5" fill="#e0af68"/>
+  <circle cx="50" cy="17" r="5" fill="#9ece6a"/>
+  <text x="410" y="21" text-anchor="middle" fill="#787c99" font-size="12" font-weight="600">statusline — Progress Bar Styles</text>
+  <text x="20" y="50" fill="#787c99" font-size="11" font-weight="600" letter-spacing="0.4">BRAILLE (default)  (&quot;bar&quot;: { &quot;style&quot;: &quot;braille&quot;, &quot;width&quot;: 8 })</text>
+  <text x="20" y="70" xml:space="preserve" font-size="13"><tspan fill="#9ece6a">⣿⣧⣀⣀⣀⣀⣀⣀ 20%</tspan><tspan fill="#c0caf5">   </tspan><tspan fill="#9ece6a">⣿⣿⣿⣿⣄⣀⣀⣀ 52%</tspan><tspan fill="#c0caf5">   </tspan><tspan fill="#ff9e64">⣿⣿⣿⣿⣿⣿⣄⣀ 78%</tspan><tspan fill="#c0caf5">   </tspan><tspan fill="#f7768e">⣿⣿⣿⣿⣿⣿⣿⣧ 96%</tspan></text>
+  <text x="20" y="102" fill="#787c99" font-size="11" font-weight="600" letter-spacing="0.4">BLOCKS  (&quot;bar&quot;: { &quot;style&quot;: &quot;blocks&quot;, &quot;width&quot;: 8 })</text>
+  <text x="20" y="122" xml:space="preserve" font-size="13"><tspan fill="#9ece6a">█▋░░░░░░ 20%</tspan><tspan fill="#c0caf5">   </tspan><tspan fill="#9ece6a">████▏░░░ 52%</tspan><tspan fill="#c0caf5">   </tspan><tspan fill="#ff9e64">██████▎░ 78%</tspan><tspan fill="#c0caf5">   </tspan><tspan fill="#f7768e">███████▋ 96%</tspan></text>
+  <text x="20" y="154" fill="#787c99" font-size="11" font-weight="600" letter-spacing="0.4">LINE  (&quot;bar&quot;: { &quot;style&quot;: &quot;line&quot;, &quot;width&quot;: 8 })</text>
+  <text x="20" y="174" xml:space="preserve" font-size="13"><tspan fill="#9ece6a">━━────── 20%</tspan><tspan fill="#c0caf5">   </tspan><tspan fill="#9ece6a">━━━━──── 52%</tspan><tspan fill="#c0caf5">   </tspan><tspan fill="#ff9e64">━━━━━━── 78%</tspan><tspan fill="#c0caf5">   </tspan><tspan fill="#f7768e">━━━━━━━━ 96%</tspan></text>
+  <text x="20" y="206" fill="#787c99" font-size="11" font-weight="600" letter-spacing="0.4">DOTS  (&quot;bar&quot;: { &quot;style&quot;: &quot;dots&quot;, &quot;width&quot;: 8 })</text>
+  <text x="20" y="226" xml:space="preserve" font-size="13"><tspan fill="#9ece6a">●●○○○○○○ 20%</tspan><tspan fill="#c0caf5">   </tspan><tspan fill="#9ece6a">●●●●○○○○ 52%</tspan><tspan fill="#c0caf5">   </tspan><tspan fill="#ff9e64">●●●●●●○○ 78%</tspan><tspan fill="#c0caf5">   </tspan><tspan fill="#f7768e">●●●●●●●● 96%</tspan></text>
+  <text x="20" y="258" fill="#787c99" font-size="11" font-weight="600" letter-spacing="0.4">ASCII  (&quot;bar&quot;: { &quot;style&quot;: &quot;ascii&quot;, &quot;width&quot;: 8 })</text>
+  <text x="20" y="278" xml:space="preserve" font-size="13"><tspan fill="#9ece6a">==------ 20%</tspan><tspan fill="#c0caf5">   </tspan><tspan fill="#9ece6a">====---- 52%</tspan><tspan fill="#c0caf5">   </tspan><tspan fill="#ff9e64">======-- 78%</tspan><tspan fill="#c0caf5">   </tspan><tspan fill="#f7768e">======== 96%</tspan></text>
+  <text x="20" y="310" fill="#787c99" font-size="11" font-weight="600" letter-spacing="0.4">INFINITY (animated indeterminate spinner &amp; wave: bar:1:infinity / bar:8:infinity)</text>
+  <text x="20" y="330" xml:space="preserve" font-size="13"><tspan fill="#7dcfff">⠦ indexing</tspan><tspan fill="#c0caf5">   </tspan><tspan fill="#0db9d7">⣿⣀⣀⣀⣀⣀⣄⣷ streaming</tspan><tspan fill="#c0caf5">   </tspan><tspan fill="#bb9af7">⣀⣀⣀⣀⣀⣀⣄⣷⣿⣀⣀⣀ syncing</tspan></text>
+</svg>

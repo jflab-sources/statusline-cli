@@ -1,0 +1,43 @@
+#!/bin/sh
+# Codex CLI plugin wrapper for statusline.
+# Proxies commands to ~/.jflab-ai/statusline/bin/statusline (or $JFLAB_STATUSLINE_BIN)
+# and injects --host=codex unless --host is already specified.
+set -eu
+bindir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+case "$(uname -s 2>/dev/null || true)" in
+MINGW* | MSYS* | CYGWIN* | Windows_NT) bin_name=statusline.exe ;;
+*) bin_name=statusline ;;
+esac
+installed=$HOME/.jflab-ai/statusline/bin/$bin_name
+
+case "${1:-}" in
+update)
+	exec "$bindir/statusline-install" --update
+	;;
+install-background)
+	exec "$bindir/statusline-install" --background
+	;;
+esac
+
+has_mcp=
+has_host=
+for arg in "$@"; do
+	case "$arg" in
+	--mcp) has_mcp=1 ;;
+	--host|--host=*) has_host=1 ;;
+	esac
+done
+
+bin=${JFLAB_STATUSLINE_BIN:-$installed}
+if [ -z "${JFLAB_STATUSLINE_BIN:-}" ]; then
+	if [ ! -x "$bin" ]; then
+		"$bindir/statusline-install" >&2
+	elif [ -n "$has_mcp" ]; then
+		"$bindir/statusline-install" --background >&2
+	fi
+fi
+
+if [ -n "$has_host" ]; then
+	exec "$bin" "$@"
+fi
+exec "$bin" --host=codex "$@"

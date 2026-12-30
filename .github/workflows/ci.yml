@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Run tests
+        run: cargo test --locked
+
+  scripts:
+    name: Plugin wrappers & shell syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify installer parity and POSIX sh syntax
+        run: |
+          cmp integrations/claude-code/bin/statusline-install integrations/codex/bin/statusline-install
+          cmp integrations/claude-code/bin/statusline-install integrations/agy/bin/statusline-install
+          for f in \
+            integrations/claude-code/bin/statusline \
+            integrations/claude-code/bin/statusline-install \
+            integrations/codex/bin/statusline \
+            integrations/codex/bin/statusline-install \
+            integrations/agy/bin/statusline \
+            integrations/agy/bin/statusline-install \
+            integrations/agy/bin/statusline-hook \
+            scripts/install.sh; do
+            sh -n "$f"
+          done

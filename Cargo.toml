@@ -1,0 +1,47 @@
+[package]
+name = "statusline"
+version = "0.1.0"
+edition = "2024"
+description = "Customizable multi-agent status line daemon and CLI for Claude Code, Antigravity CLI, and Codex CLI"
+license = "MIT"
+repository = "https://github.com/jflab-sources/statusline-cli"
+homepage = "https://github.com/jflab-sources/statusline-cli"
+readme = "README.md"
+keywords = ["cli", "statusline", "claude-code", "codex", "terminal"]
+categories = ["command-line-utilities"]
+publish = false
+
+[dependencies]
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+semver = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+toml = { version = "1", default-features = false, features = ["parse", "serde"] }
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+lzma-rs = "0.3"
+tar = "0.4"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_IO",
+    "Win32_System_JobObjects",
+    "Win32_System_Pipes",
+    "Win32_System_Threading",
+] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
