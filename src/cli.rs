@@ -169,7 +169,13 @@ pub(crate) fn own_exe() -> Result<PathBuf, String> {
 }
 
 fn binary_command(exe: &Path) -> String {
-    let exe = exe.display().to_string();
+    // Use forward slashes on Windows so hosts running commands via Git Bash (`sh -c`)
+    // do not strip backslashes as shell escape characters; PowerShell and Win32 accept `/` too.
+    let exe = if cfg!(windows) {
+        exe.display().to_string().replace('\\', "/")
+    } else {
+        exe.display().to_string()
+    };
     if exe.contains(char::is_whitespace) { format!("\"{exe}\"") } else { exe }
 }
 

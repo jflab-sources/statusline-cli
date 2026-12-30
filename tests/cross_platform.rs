@@ -74,6 +74,8 @@ fn daemon_render_restart_stop_and_install_work_cross_platform() {
     let cmd = settings["statusLine"]["command"].as_str().unwrap();
     assert!(cmd.contains("--host=claude"), "{cmd:?}");
     assert!(!cmd.starts_with(r"\\?\"), "UNC prefix leaked into settings.json: {cmd:?}");
+    #[cfg(windows)]
+    assert!(!cmd.contains('\\'), "backslashes break Git Bash statusLine execution on Windows: {cmd:?}");
 
     let uninstall = Command::new(bin)
         .args(["--host=claude", "uninstall"])
