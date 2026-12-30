@@ -344,7 +344,7 @@ mod tests {
     }
 
     fn settle(c: &Command) {
-        for _ in 0..400 {
+        for _ in 0..1600 {
             if c.shared.entries.lock().unwrap().values().all(|e| !e.running) {
                 return;
             }

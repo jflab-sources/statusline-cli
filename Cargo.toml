@@ -5,7 +5,6 @@ edition = "2024"
 description = "Customizable multi-agent status line daemon and CLI for Claude Code, Antigravity CLI, and Codex CLI"
 license = "MIT"
 repository = "https://github.com/jflab-sources/statusline-cli"
-homepage = "https://github.com/jflab-sources/statusline-cli"
 readme = "README.md"
 keywords = ["cli", "statusline", "claude-code", "codex", "terminal"]
 categories = ["command-line-utilities"]

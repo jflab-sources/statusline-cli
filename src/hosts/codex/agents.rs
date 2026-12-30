@@ -172,6 +172,7 @@ mod tests {
         writeln!(file).unwrap();
         usage.update(&path).unwrap();
         assert_eq!((usage.used, usage.window), (Some(20_000), Some(200_000)));
+        drop((db, history, file));
         std::fs::remove_dir_all(dir).unwrap();
     }
 }
